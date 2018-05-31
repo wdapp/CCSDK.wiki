@@ -1,6 +1,6 @@
 [TOC]
 ## 1.概述
-Android Live SDK 是适用于Android平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Android端使用CC视频的直播观看功能。
+Web Live SDK 是适用于Web平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Web端使用CC视频的直播观看功能。
 
 ### 1.1 功能特性
 |            功能                            | 描述      |
@@ -24,144 +24,90 @@ Android Live SDK 是适用于Android平台的云直播SDK，使用此SDK可以�
 
 ### 1.2 阅读对象
 本文档为技术文档，需要阅读者：
-* 具备基本的Android开发能力
+* 具备基本的Web前端开发能力
 * 准备接入CC视频的直播SDK观看功能
 * 对CC云直播产品使用方法有基础的了解，[使用帮助地址](http://doc.bokecc.com/live/manual/introduction/)。
 
 ## 2.开发准备
 
 ### 2.1 开发环境
-* Android Studio : Android 开发IDE
-* Android SDK : Android 官方SDK
+* WebStorm: Web 开发IDE
+* google浏览器 : 运行环境
 
-### 2.2 混淆配置
-dwlivesdk.jar已经混淆过，如果需要对应用进行混淆，需要在混淆的配置文件增加如下代码，以防止SDK的二次混淆：
-```
--keep public class com.bokecc.sdk.mobile.**{*;}
--keep public class tv.**{*;}
--keep public interface com.bokecc.sdk.mobile.**{*;}
--keep public class org.webrtc.**{*;}
-```
+### 2.2 依赖库
+直播SDK依赖于jQuery，请自行引入 jQuery 库，版本没有要求。
 
 ## 3.快速集成
 
-首先，需要下载最新版本的SDK，下载地址为：[Live_Android_Play_SDK](https://github.com/CCVideo/Live_Android_Play_SDK)
+引用 Web SDK 依赖库及其文件均为网络库，无需下载和安装。
 
-### 3.1 导入jar
-|            名称                            | 描述      |
-| :--------------------------------------- | :------- |
-| dwlivesdk.jar	 | CC直播核心jar包	 |
-|libjingle_peerconnection.jar|CC连麦核心jar包|
+### 3.1 页面引入 jQuery
 
-
-
-### 3.2 导入so
-|            名称                            | 描述      |
-| :--------------------------------------- | :------- |
-|libijkffmpeg.so|视频播放依赖native库|
-|libijkplayer.so|视频播放依赖native库|
-|libijksdl.so|视频播放依赖native库|
-|libjingle_peerconnection_so.so|连麦依赖native库|
-
-### 3.3 配置依赖库
-
-修改 build.gradle，打开您的工程目录下的 build.gradle，确保已经添加了如下依赖：
-```gradle
-compile 'com.squareup.okhttp3:okhttp:3.3.1'
-compile('io.socket:socket.io-client:0.7.0') {
-	exclude group: 'org.json', module: 'json'
-}
 ```
-### 3.4 登录直播间
-直播观看核心类DwLive的实例，此类是单例模式的，获取的方式为DWLive.getInstance()。
-
-下面是登录直播间的操作：
-```java
-
-// 创建登录信息
-LoginInfo loginInfo = new LoginInfo();
-loginInfo.setRoomId(roomId);
-loginInfo.setUserId(userId);
-loginInfo.setViewerName(viewerName);
-loginInfo.setViewerToken(viewerToken);
-
-DWLive.getInstance().setDWLiveLoginParams(new DWLiveLoginListener() {
-    @Override
-    public void onLogin(TemplateInfo templateInfo, Viewer viewer, RoomInfo roomInfo, PublishInfo publishInfo) {
-        //TODO 登录成功了，跳转到直播播放页面
-    }
-
-    @Override
-    public void onException(final DWLiveException e) {
-        // TODO 登录失败，添加告知用户登录失败的逻辑
-    }
-}, loginInfo);  // 设置登录直播间的参数
-
-DWLive.getInstance().startLogin(); // 执行登录操作
-```
-### 3.5 设置视频和文档展示控件
-设置视频展示控件布局：
-```xml
-<TextureView
-    android:id="@+id/video_view"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent" />
-```
-设置文档展示的控件布局：
-```xml
-<com.bokecc.sdk.mobile.live.widget.DocView
-    android:id="@+id/doc_view"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent" />
-```
-### 3.6 初始化播放器并设置播放参数
-```java
-// 设置Surface生命周期监听
-video_view.setSurfaceTextureListener(this); 
-// 初始化播放器
-player = new DWLivePlayer(this); 
-// 设置直播参数，分别为：DWLiveListener, Context, DocView, IjkMediaPlayer
-dwLive.setDWLivePlayParams(this, this, doc_view, player); 
-```
-### 3.7 获取Surface并开始播放
-下面是通过实现SurfaceTextureListener来
-```java
-@Override
-public void onSurfaceTextureAvailable(SurfaceTexture surfaceTexture, int width, int height) {
-    surface = new Surface(surfaceTexture); // 生成新的surface
-    dwLive.start(surface); // 将surface传入，开始观看直播
-}
-
-@Override
-public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) {
-
-}
-
-@Override
-public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
-    surface = null;
-    return false;
-}
-
-@Override
-public void onSurfaceTextureUpdated(SurfaceTexture surface) {
-
-}
+<script src="//view.csslcloud.net/js/jquery-1.9.0.min.js" type="text/javascript"></script>
 ```
 
-### 3.8 快速集成说明
+### 3.2 页面引入 JS SDK
+
+```
+<script src="//view.csslcloud.net/js/liveSDK.js" type="text/javascript"></script>
+```
+
+### 3.3 视频模块
+
+在Web直播页面添加如下代码，添加视频模块，SDK会自动向标签中添加并配置视频播放器（h5页面自动加载video标签、pc页面自动加载flash）：
+
+```HTML
+<div id="livePlayer"></div>
+```
+### 3.4 文档模块
+
+在Web直播页面添加如下代码，添加文档模块，SDK会自动向标签中添加并配置image：
+
+```HTML
+<div id="drawPanel"></div>
+```
+
+### 3.5 初始化
+
+在直播界面进行初始化sdk：
+
+```javascript
+<script type="text/javascript">
+    DWLive.init({
+        userid: 'userid',
+        roomid: 'roomid',
+        viewername: 'name',
+        viewertoken: 'token',
+        viewercustomua: 'android',
+        language: 'en'
+    });
+</script>
+```
+参数说明：
+|       参数     |       说明      |
+| :------------- | :-------------  |
+| userid	 | 用户 id，不可为空 |
+| roomid         | 直播间id，不可为空 |
+| viewername	 | 用户名称，可为空 |
+| viewertoken	 | 需要密码验证方式时，不可为空 |
+| viewercustomua | 自定义UA参数，配合接口验证使用，可为空 |
+| language	 | en，英文版flash播放器，可为空 |
+
+### 3.6 快速集成说明
 完成上面的步骤后，基本上我们就能够观看到直播间的视频画面和文档画面了，也就基本完成了CC直播的核心功能的集成，即观看视频和观看文档的功能。后续在第4节会对CC直播SDK提供的其他的功能特性的使用做详细的说明。
 
 ## 4.功能使用
 
-功能使用时相关的核心类：DWLiveListener（直播回调接口类），DWLive（直播核心类）。
+功能使用时相关的核心类：DWLive（直播核心对象），windows（直播回调接口对象）。
 
 ### 4.1 聊天功能
 
-聊天功能分为公共聊天和私聊，聊天时主动调研的方法在DWLive类，相关方法如下：
-
-* 发送公共聊天的方法：DWLive.sendPublicChatMsg(String publicChatMsg)。
-* 发送私聊的方法：DWLive.sendPrivateChatMsg(String toUserId, String msg)。
+聊天功能分为公共聊天和私聊，聊天时主动调用的方法在DWLive对象，相关方法如下：
+|       API     |       说明      |
+| :------------- | :-------------  |
+| sendPublicChatMsg(msg)	 | 发送公聊，msg:消息内容 |
+| sendPrivateChatMsg(touserid,tousername,msg) | 	发送私聊， touserid:接收者的viewerid，tousername:接收者的viewername，msg:消息内容 |
 
 聊天功能的核心回调类为DWLiveListener，相关的回调方法如下：
 
@@ -285,7 +231,6 @@ public void onSurfaceTextureAvailable(SurfaceTexture surfaceTexture, int i, int 
     }
 }
 ```
-
 
 
 

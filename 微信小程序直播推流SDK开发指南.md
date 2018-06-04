@@ -157,7 +157,7 @@ cc.publisher.liveStart({
 ### 3.6 cclive-publisher组件
 
 * 为了简化用户开发，ccsdk-demo中将live-pusher组件封装成自定义组件，推荐用户使用cclive-publisher进行直播推流开发。
-* 自定义组件使用方法：
+* 自定义组件使用方法：参考文档[https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/](https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/)
 1. 将components文件内容拷贝到小程序项目根目录
 2. 在json文件中引入自定义组件
 ```json

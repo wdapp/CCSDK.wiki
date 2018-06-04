@@ -284,14 +284,14 @@ cc.live.on("publish_question",function(data){
 
 此功能为方法回调功能，相关对象ccsdk.live，相关方法如下：
 
-//开始直播后显示公告
+开始直播后显示公告
 ```javascript
 cc.live.on("announcement_info",function(data){
     //console.log(data);
 }
 ```
 
-//发布和修改公告
+发布和修改公告
 ```javascript
 cc.live.on("announcement",function(data){
     //console.log(data);
@@ -302,7 +302,7 @@ cc.live.on("announcement",function(data){
 }
 ```
 
-//删除公告
+删除公告
 ```javascript
 cc.live.on("announcement",function(data){
     //console.log(data);

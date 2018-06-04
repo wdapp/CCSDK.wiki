@@ -261,7 +261,7 @@ $.DW.config({
 
 ## 5.API查询
 
-[http://doc.bokecc.com/live/dev/websdk/](http://doc.bokecc.com/live/dev/websdk/)
+暂无
 
 ## 6.Q&A
 

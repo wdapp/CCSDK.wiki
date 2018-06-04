@@ -20,6 +20,8 @@
 * 具备基本的微信小程序发能力
 * 准备接入CC视频的直播SDK观看功能
 * 对CC云直播产品使用方法有基础的了解，[使用帮助地址](http://doc.bokecc.com/live/manual/introduction/)。
+* 微信公众平台：[https://mp.weixin.qq.com/](https://mp.weixin.qq.com/)
+* 微信公众平台小程序开发文档：[https://developers.weixin.qq.com/miniprogram/dev/quickstart/basic/getting-started.html](https://developers.weixin.qq.com/miniprogram/dev/quickstart/basic/getting-started.html)
 
 ## 2.开发准备
 
@@ -31,8 +33,8 @@
 微信小程序直播推流SDK中使用了live-pusher组件，需要开启小程序的“实时播放音视频流”、“实时录制音视频流”功能，登陆微信公众平台小程序开发平台 - 设置 - 接口设置 - 开启实时播放音视频流、实时录制音视频流。
 
 ### 2.3 配置服务器域名
-登陆微信公众平台小程序开发平台 - 设置 - 开发者设置 - 服务器域名 - 配置服务器信息
 
+登陆微信公众平台小程序开发平台 - 设置 - 开发者设置 - 服务器域名 - 配置服务器信息
 ```
 request合法域名
 https://view.csslcloud.net
@@ -52,99 +54,108 @@ wss://sio-4.csslcloud.net
 ```
 
 ### 3.快速集成
-首先，需要下载最新版本的SDK，下载地址为：[Live_Android_Push_SDK](https://github.com/CCVideo/Live_Android_Push_SDK)。
 
-### 3.1 导入jar
-|            名称                            | 描述      |
-| :--------------------------------------- | :------- |
-| dwpush.jar	 | CC直播推流核心jar包	 |
+微信小程序直播推流SDK以小程序插件的形式提供接口服务，无需下载安装。
+微信小程序插件使用参考：[https://developers.weixin.qq.com/miniprogram/dev/framework/plugin/using.html](https://developers.weixin.qq.com/miniprogram/dev/framework/plugin/using.html)
 
-### 3.2 导入so
-|            名称                            | 描述      |
-| :--------------------------------------- | :------- |
-|libdwrtmp.so|推流依赖native库|
+### 3.1 添加插件
 
-### 3.3 配置依赖库
-修改 build.gradle，打开您的工程目录下的 build.gradle，确保已经添加了如下依赖：
-```
-compile 'com.squareup.okhttp3:okhttp:3.8.1'
-compile('io.socket:socket.io-client:0.8.3') {
-    exclude group: 'org.json', module: 'json'
+登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - 添加插件 - 搜素：(插件名称：cclive)或(appid：wx245c121cc7c4028d) - 添加
+
+### 3.2 引入插件代码包
+
+app.json文件中加入plugins字段
+```json
+{
+  "pages": [
+    "pages/live/live",
+    "pages/publisher/publisher"
+  ],
+  "window": { 
+  },
+  "plugins": {
+    "ccsdk": {
+      "version": "1.0.7",
+      "provider": "wx245c121cc7c4028d"
+    }
+  }
 }
 ```
-### 3.4 初始化SDK
-在DWApplication的onCreate方法里面执行推流初始化方法：
+version：由于文档更新局限性，插件版本请使用最新版本，登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - cclive - 详情 - 基本信息 - 更新记录，查询插件最新版本。
+
+### 3.3 使用插件的 js 接口
+
+在js文件中引入ccsdk模块，ccsdk直播推流的方法和事件在publisher对象中，使用ccsdk.publisher.init方法初始化直播推流。
+```javascript
+var ccsdk = requirePlugin('ccsdk');
+cc.publisher.init({
+      userId: userId,
+      roomId: roomId,
+      userName: name,
+      password: passWord,
+      wx: wx,
+      success: function (res) {
+        console.log('登录成功回掉', res);
+      },
+      fail: function (res) {
+        console.log('登录失败回掉', res);
+      }
+    });
 ```
-// 参数为：上下文 日志输出标记 是否使用https
-DWPushEngine.init(this, true, true);
-```
-### 3.5 创建推流配置
-```
-DWPushConfig pushConfig = new DWPushConfig.DWPushConfigBuilder().
-    fps(mFpsCurrentValue).
-    bitrate(mBitrateCurrentValue).
-    orientation(mOrientationIndex).
-    cameraType(mCameraTypeIndex).
-    beauty(mUseBeauty).
-    rtmpNodeIndex(mRecommendIndex).
-    build();
-```
-### 3.6 设置预览展示控件
-```xml
-<com.bokecc.sdk.mobile.push.view.DWTextureView
-    android:id="@+id/id_push_gl_surface"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"/>
-```
-### 3.7 登录推流直播间
-```
-DWPushSession pushSession = DWPushSession.getInstance(); 
-// 登录直播间，监听登录成功后，跳转到推流页面
-pushSession.login(userId, roomId, username, password, onLoginStatusListener); 
+参数说明：
+
+|       参数     |       说明      |
+| :------------- | :-------------  |
+| userId	 | 用户 id |
+| roomId         | 直播间id |
+| userName	 | 用户名称 |
+| password	 | 需要密码验证方式时 |
+| wx             |微信全局对象|
+| success |初始化成功回掉函数，可选|
+| fail |初始化失败回掉函数，可选|
+
+### 3.4 配置直播模块
+
+在wxml中创建live-publisher组件，id为publisher，src的值绑定为publisherUrl。
+```html
+<live-publisher id="publisher" src="{{publisherUrl}}" mode="HD" autopush/>
 ```
 
-### 3.8 设置推流预览控件并开始预览
-```
-DWPushSession mPreviewSession = DWPushSession.getInstance(); 
-mPreviewSession.setTextureView(mTextureView);
-mPreviewSession.preview(mPushConfig);
-```
-
-### 3.9 开始推流
-```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.start(mActivity, pushConfig, dwOnPushStatusListener):
-```
-
-### 3.10 生命周期管理
-DWPushSession与Activity的生命周期进行统一管理,如下：
-```
-@Override
-protected void onResume() {
-    super.onResume();
-    mPushSession.onResume();
-}
-​
-@Override
-protected void onPause() {
-    super.onPause();
-    mPushSession.onPause();
-}
-
-​@Override
-public void stop() {
-    super.stop();
-    mPushSession.stop();
-}
-
-@Override
-protected void onDestroy() {
-    super.onDestroy();
-    mPushSession.onDestory();
-}
+在js文件data对象中添加publisherUrl属性，在onLoad中调用cc.publisher.configLivePublisher(this)方法配置live-publisher组件
+```javascript
+var ccsdk = requirePlugin('ccsdk');
+Page({
+  data: {
+    //live-publisher直播推流地址
+    publisherUrl: ''
+  },
+  onLoad: function () {
+    //返回live-publisher实例
+    this.ctx = cc.publisher.configLivePublisher(this);
+  },
+})
 ```
 
-### 3.11 快速集成说明
+当用户调用ccsdk.publisher.init初始化完成，ccsdk会将观看直播链接赋值给publisherUrl，并根据id="publisher"返回live-publisher实例。
+live-publisher组件的原生属性，事件，方法等功能均可正常使用，参考微信小程序文档：[https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html](https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html)
+（如原生方法与ccsdk方法重复，推荐使用ccsdk封装的方法，避免兼容问题）
+
+### 3.5 开始推流
+
+调用cc.publisher.liveStart方法开始推流。
+```javascript
+cc.publisher.liveStart({
+      success: function (res) {
+        console.log('开始直播成功回掉', res);
+      },
+      fail: function (res) {
+        console.log('开始直播失败回掉', res);
+      }
+    });
+```
+
+### 3.6 快速集成说明
+
 完成上面的步骤后，基本上我们就能够使用CC的SDK进行推流了，也就基本完成了CC直播的核心功能的集成。后续在第4节会对CC直播推流SDK提供的其他的功能特性的使用做详细的说明。
 
 ## 4. 功能使用
@@ -238,6 +249,3 @@ https://github.com/CCVideo/Live_Android_Push_SDK/blob/master/Android_push_sdk.ht
 <uses-feature android:name="android.hardware.camera.autofocus"/>
 ......
 ```
-
-
-

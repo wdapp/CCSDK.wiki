@@ -189,6 +189,15 @@ cc.publisher.liveStart({
 |header|String|visible|是否显示主播昵称、在线人数，可选值 visible，hidden|
 |chat|String|visible|是否显示聊天|
 |control|String|visible|是否显示控制按钮组|
+| bindstatechange| EventHandle||状态变化事件，detail = {code}|
+|bindnetstatus|EventHandle||网络状态通知，detail = {info}|
+|binderror	|EventHandle	||	渲染错误事件，detail = {errMsg, errCode}|
+
+6. 自定义组件方法
+
+|       方法     |     参数     |         说明        |      
+| :------------- | :-------------  | :-------------  | 
+
 
 ### 3.7 快速集成说明
 

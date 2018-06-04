@@ -173,7 +173,7 @@ cc.publisher.liveStart({
 ```
 4. 至此就可以调用ccsdk.publisher.init方法初始化直播，调用ccsdk.publisher.liveStart方法开始推流
 
-5. 自定义组件属性及事件
+5. cclive-publisher自定义组件属性
 
 |       属性名     |     类型     |          默认值        |        说明         |
 | :------------- | :-------------  | :-------------  | :-------------  |
@@ -189,13 +189,18 @@ cc.publisher.liveStart({
 |header|String|visible|是否显示主播昵称、在线人数，可选值 visible，hidden|
 |chat|String|visible|是否显示聊天|
 |control|String|visible|是否显示控制按钮组|
-| bindstatechange| EventHandle||状态变化事件，detail = {code}|
-|bindnetstatus|EventHandle||网络状态通知，detail = {info}|
-|binderror	|EventHandle	||	渲染错误事件，detail = {errMsg, errCode}|
-|bindSetCamera| EventHandle ||点击自定义组件切换摄像头时触发此事件 |
-|bindSetSound| EventHandle ||点击自定义组件静音按钮时触发此事件 |
-|bindSetBeauty| EventHandle ||点击自定义组件美颜按钮时触发此事件 |
-|bindClose| EventHandle ||点击自定义组件关闭按钮时触发此事件 |
+
+6. cclive-publisher自定义组件事件
+
+|     事件     |     参数类型     |        说明         |
+| :------------- | :-------------  | :-------------  |
+| bindstatechange| EventHandle|状态变化事件，detail = {code}|
+|bindnetstatus|EventHandle|网络状态通知，detail = {info}|
+|binderror	|EventHandle	|	渲染错误事件，detail = {errMsg, errCode}|
+|bindSetCamera| EventHandle |点击自定义组件切换摄像头时触发此事件 |
+|bindSetSound| EventHandle |点击自定义组件静音按钮时触发此事件 |
+|bindSetBeauty| EventHandle |点击自定义组件美颜按钮时触发此事件 |
+|bindClose| EventHandle |点击自定义组件关闭按钮时触发此事件 |
 
 ### 3.7 快速集成说明
 
@@ -207,91 +212,76 @@ cc.publisher.liveStart({
 
 ### 4.1 切换摄像头
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.switchCamera();
+ccsdk.publisher.setSwitchCamera();
 ```
-### 4.2 开启/关闭闪光灯
+### 4.2 静音
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.toggleFlashlight();
+ccsdk.publisher.setMuted(b);//b为boolean类型，true为静音，false为非静音
 ```
-
-### 4.3 初始化音量
+### 4.3 美颜
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.setVolume(volume); 
+ccsdk.publisher.setBeauty(n);//n为number类型，取值范围0-10
 ```
-### 4.4 初始化音量
+### 4.4 美白
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.setBeautifulLevel(whiteLevel, skinLevel, pinkLevel):   
+ccsdk.publisher.setWhiteness(n);//n为number类型，取值范围0-10
 ```
-### 4.5 初始化水印
+### 4.5 开始直播
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.setIcon(bitmap, rect);
+ccsdk.publisher.liveStart({
+      success: function (res) {
+        console.log('开始直播成功回掉', res);
+      },
+      fail: function (res) {
+        console.log('开始直播失败回掉', res);
+      }
+    });
 ```
-### 4.6 初始化水印
+### 4.6 停止直播
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.updateVolume(value);
+ccsdk.publisher.liveStop({
+      success: function (res) {
+        console.log('停止直播成功回掉', res);
+      },
+      fail: function (res) {
+        console.log('停止直播失败回掉', res);
+      }
+    });
 ```
-### 4.7 推流过程中调节美颜级别
+### 4.7 发送公聊
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.updateBeautifulLevel(whiteLevel, skinLevel, pinkLevel);
+ccsdk.publisher.sendPublicChatMsg(msg);//msg为string类型，消息内容
 ```
-### 4.8 推流过程中更新水印
+### 4.8 发送私聊
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.updateIcon(bitmap, rect);
+ccsdk.publisher.sendPrivateChatMsg(touserid, tousername, msg);//发送私聊， touserid:接收者的viewerid，tousername:接收者的viewername，msg:消息内容
 ```
-### 4.9 发送公聊
+### 4.9 获取直播间人数
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.sendChatMsgToAll(msg);
+ccsdk.publisher.on('room_user_count', function (data) {
+      console.log('room_user_count', data);
+    });
 ```
-### 4.10 发送私聊
+### 4.10 设置宽高比
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.sendMsgToOne(userId, userName, msg);
+ccsdk.publisher.setAspect('3:4');//可选值：'3:4'，'9:16'
 ```
-### 4.11 获取直播间人数
+### 4.11 设置宽高比
 ```
-DWPushSession pushSession = DWPushSession.getInstance();
-pushSession.getRoomUserCount()
+ccsdk.publisher. setResolution('SD');//可选值：'SD'，'HD'
 ```
-### 4.12 参数设置
-推流SDK支持相关的参数设置，包括：帧率，码率，横竖屏，前后摄像头、美颜、推流节点。
+### 4.12 设置宽高比
 ```
-DWPushConfig pushConfig = new DWPushConfig.DWPushConfigBuilder().
-    fps(mFpsCurrentValue).   // 帧率设置
-    bitrate(mBitrateCurrentValue).  // 码率设置
-    orientation(mOrientationIndex).  // 横竖屏
-    cameraType(mCameraTypeIndex).   // 前后摄像头
-    beauty(mUseBeauty).  // 美颜
-    rtmpNodeIndex(mRecommendIndex).  // 推流节点
-    build();
+ccsdk.publisher. setOrientation('vertical');//'vertical'，'horizontal'
 ```
 
 ## 5.API查询
-// TODO 需要替换
-https://github.com/CCVideo/Live_Android_Push_SDK/blob/master/Android_push_sdk.html
+
+暂无
 
 ## 6.Q&A
-### 6.1 推荐权限声明
-```
-......
-<uses-permission android:name="android.permission.CAMERA"/>
-<uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<uses-permission android:name="android.permission.WAKE_LOCK"/>
-<uses-permission android:name="ANDROID.PERMISSION.VIBRATE"/>
-<uses-permission android:name="android.permission.FLASHLIGHT"/>
-<uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
-<uses-feature
-    android:name="android.hardware.camera"
-    android:required="true"/>
-<uses-feature android:name="android.hardware.camera.autofocus"/>
-......
-```
+
+### 6.1 版本兼容
+微信开发工具：建议使用 1.02.1805181 及以上版本
+调试基础库：建议使用 2.0.9 及以上版本
+微信：建议使用 6.6.6 及以上版本

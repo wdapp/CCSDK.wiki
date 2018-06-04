@@ -157,7 +157,7 @@ cc.publisher.liveStart({
 ### 3.6 cclive-publisher组件
 
 * 为了简化用户开发，ccsdk-demo中将live-pusher组件封装成自定义组件，推荐用户使用cclive-publisher进行直播推流开发。
-* 自定义组件使用：
+* 自定义组件使用方法：
 1. 将components文件内容拷贝到小程序项目根目录
 2. 在json文件中引入自定义组件
 ```json
@@ -171,7 +171,24 @@ cc.publisher.liveStart({
 ```html
  <cclive-publisher ccwidth="640rpx" ccheight="600rpx" /> 
 ```
-* 至此就可以调用ccsdk.publisher.init方法初始化直播，调用ccsdk.publisher.liveStart方法开始推流
+4. 至此就可以调用ccsdk.publisher.init方法初始化直播，调用ccsdk.publisher.liveStart方法开始推流
+
+5. 自定义组件属性
+
+|       属性名     |     类型     |          默认值        |        说明         |
+| :------------- | :-------------  | :-------------  | :-------------  |
+|muted|	Boolean|	false|	是否静音|
+|orientation|	String	|vertical	|vertical，horizontal	|
+|beauty|	Number	|0|	美颜|
+|whiteness|	Number|	0	|美白|
+|aspect	|String	|9:16|	宽高比，可选值有 3:4, 9:16|
+|waitingImage|	String|	|	进入后台时推流的等待画面|
+|ccwidth|String|100%|组件宽度|
+|ccheight|String|100%|组件高度|
+|ccpostion|String|absolute|定位|
+|header|String|visible|是否显示主播昵称、在线人数，可选值 visible，hidden|
+|chat|String|visible|是否显示聊天|
+|control|String|visible|是否显示控制按钮组|
 
 ### 3.7 快速集成说明
 

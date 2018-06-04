@@ -154,11 +154,33 @@ cc.publisher.liveStart({
     });
 ```
 
-### 3.6 快速集成说明
+### 3.6 cclive-publisher组件
+
+* 为了简化用户开发，ccsdk-demo中将live-pusher组件封装成自定义组件，推荐用户使用cclive-publisher进行直播推流开发。
+* 自定义组件使用：
+1. 将components文件内容拷贝到小程序项目根目录
+2. 在json文件中引入自定义组件
+```json
+{
+  "usingComponents": {
+    "cclive-publisher": "../../../components/publisher/cclive-publisher/cclive-publisher"
+  }
+}
+```
+3. 在wxml文件中创建cclive-publisher组件
+```html
+ <cclive-publisher ccwidth="640rpx" ccheight="600rpx" /> 
+```
+* 至此就可以调用ccsdk.publisher.init方法初始化直播，调用ccsdk.publisher.liveStart方法开始推流
+
+### 3.7 快速集成说明
 
 完成上面的步骤后，基本上我们就能够使用CC的SDK进行推流了，也就基本完成了CC直播的核心功能的集成。后续在第4节会对CC直播推流SDK提供的其他的功能特性的使用做详细的说明。
 
 ## 4. 功能使用
+
+大部分功能基于ccsdk自定义的cclive-publisher组件，如用户未使用cclive-publisher组件，请查阅微信小程序开发文档中的属性、事件、方法进行开发。
+
 ### 4.1 切换摄像头
 ```
 DWPushSession pushSession = DWPushSession.getInstance();

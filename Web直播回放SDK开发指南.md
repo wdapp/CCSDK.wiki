@@ -263,6 +263,7 @@ $.DW.config({
 
 [http://doc.bokecc.com/live/dev/websdk/](http://doc.bokecc.com/live/dev/websdk/)
 
-
 ## 6.Q&A
 
+### 6.1 浏览器兼容问题
+SDK不支持IE8及以下版本浏览器。使用IE8以上版本浏览器，Google、火狐、Opera、Safari等主流浏览器建议使用最新版本。

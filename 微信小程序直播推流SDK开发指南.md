@@ -173,7 +173,7 @@ cc.publisher.liveStart({
 ```
 4. 至此就可以调用ccsdk.publisher.init方法初始化直播，调用ccsdk.publisher.liveStart方法开始推流
 
-5. 自定义组件属性
+5. 自定义组件属性及事件
 
 |       属性名     |     类型     |          默认值        |        说明         |
 | :------------- | :-------------  | :-------------  | :-------------  |
@@ -192,12 +192,10 @@ cc.publisher.liveStart({
 | bindstatechange| EventHandle||状态变化事件，detail = {code}|
 |bindnetstatus|EventHandle||网络状态通知，detail = {info}|
 |binderror	|EventHandle	||	渲染错误事件，detail = {errMsg, errCode}|
-
-6. 自定义组件方法
-
-|       方法     |     参数     |         说明        |      
-| :------------- | :-------------  | :-------------  | 
-
+|bindSetCamera| EventHandle ||点击自定义组件切换摄像头时触发此事件 |
+|bindSetSound| EventHandle ||点击自定义组件静音按钮时触发此事件 |
+|bindSetBeauty| EventHandle ||点击自定义组件美颜按钮时触发此事件 |
+|bindClose| EventHandle ||点击自定义组件关闭按钮时触发此事件 |
 
 ### 3.7 快速集成说明
 

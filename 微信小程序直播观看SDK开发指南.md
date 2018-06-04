@@ -1,6 +1,6 @@
 [TOC]
 ## 1.概述
-微信小程序直播观看SDK是适用于微信小程序平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Web端使用CC视频的直播观看功能。
+微信小程序 Live SDK 是适用于微信小程序平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Web端使用CC视频的直播观看功能。
 
 ### 1.1 功能特性
 |            功能                            | 描述      |
@@ -25,9 +25,11 @@
 ### 2.1 开发环境
 * 微信开发者工具: 微信小程序开发IDE
 * 微信公众平台小程序开发者账号: 开发账号
+* 微信公众平台：[https://mp.weixin.qq.com/](https://mp.weixin.qq.com/)
+* 微信公众平台小程序开发文档：[https://developers.weixin.qq.com/miniprogram/dev/quickstart/basic/getting-started.html](https://developers.weixin.qq.com/miniprogram/dev/quickstart/basic/getting-started.html)
 
 ### 2.2 开发配置
-微信小程序直播观看SDK中使用了live-player组件，需要开启小程序的“实时播放音视频流”、“实时录制音视频流”功能，登陆微信公众平台小程序开发平台 - 设置 - 接口设置 - 开启实时播放音视频流、实时录制音视频流。
+微信小程序直播观看SDK中使用了live-pusher组建和live-player组建，需要开启小程序的“实时播放音视频流”、“实时录制音视频流”功能，登陆微信公众平台小程序开发平台 - 设置 - 接口设置 - 开启实时播放音视频流、实时录制音视频流。
 
 ### 2.3 配置服务器域名
 登陆微信公众平台小程序开发平台 - 设置 - 开发者设置 - 服务器域名 - 配置服务器信息
@@ -52,11 +54,12 @@ wss://sio-4.csslcloud.net
 
 ## 3.快速集成
 
-微信小程序直播观看SDK以小程序插件的形式提供接口服务。
+微信小程序直播推流SDK以小程序插件的形式提供接口服务，无需下载安装。
+微信小程序插件使用参考：[https://developers.weixin.qq.com/miniprogram/dev/framework/plugin/using.html](https://developers.weixin.qq.com/miniprogram/dev/framework/plugin/using.html)
 
 ### 3.1 添加插件
 
-登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - 添加插件 - 搜素：cclive或(appid：wx245c121cc7c4028d) - 添加
+登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - 添加插件 - 搜素：(插件名称：cclive)或(appid：wx245c121cc7c4028d) - 添加
 
 ### 3.2 引入插件代码包
 
@@ -71,12 +74,13 @@ app.json文件中加入plugins字段
   },
   "plugins": {
     "ccsdk": {
-      "version": "1.0.5",
+      "version": "1.0.7",
       "provider": "wx245c121cc7c4028d"
     }
   }
 }
 ```
+version：由于文档更新局限性，插件版本请使用最新版本，登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - cclive - 详情 - 基本信息 - 更新记录，查询插件最新版本。
 
 ### 3.3 使用插件的 js 接口
 
@@ -101,20 +105,28 @@ var ccsdk = requirePlugin('ccsdk');
 
 |       参数     |       说明      |
 | :------------- | :-------------  |
-| userid	 | 用户 id，不可为空 |
-| roomid         | 直播间id，不可为空 |
-| viewername	 | 用户名称，可为空 |
-| viewertoken	 | 需要密码验证方式时，可为空 |
-| forcibly       | 自定义UA参数，配合接口验证使用，可为空 |
+| userId	 | 用户 id |
+| roomId         | 直播间id |
+| userName	 | 用户名称 |
+| password	 | 需要密码验证方式时，可选 |
+| wx             |微信全局对象|
+| forcibly       | 自定义UA参数，配合接口验证使用，可选 |
+| success |初始化成功回掉函数，可选|
+| fail |初始化失败回掉函数，可选|
 
-### 3.3 配置视频模块
+### 3.4 配置视频模块
 
-在js文件data对象中添加PlayerUrl属性，在onLoad中调用ccsdk.live.configLivePlayer(this)
+在wxml中创建live-player组件，id为player，src绑定playerUrl的值。
+```html
+<live-player id="player" src="{{playerUrl}}" mode="live" autoplay/>
+```
+
+在js文件data对象中添加PlayerUrl属性，在onLoad中调用ccsdk.live.configLivePlayer(this)方法配置live-player组件
 ```javascript
 var ccsdk = requirePlugin('ccsdk');
 Page({
   data: {
-    //live-player观看直播地址
+    //live-player直播观看地址
     playerUrl: ''
   },
   onLoad: function () {
@@ -124,14 +136,10 @@ Page({
 })
 ```
 
-在wxml中创建live-player组件，id为player，src绑定playerUrl的值。
-```html
-<live-player id="player" src="{{playerUrl}}" mode="live" autoplay/>
-```
-
 当用户调用ccsdk.live.init初始化完成，ccsdk会将观看直播链接赋值给playerUrl，并根据id="player"返回live-player实例。
+live-publisher组件的原生属性，事件，方法等功能均可正常使用，参考微信小程序文档：[https://developers.weixin.qq.com/miniprogram/dev/component/live-player.html](https://developers.weixin.qq.com/miniprogram/dev/component/live-player.html)
 
-### 3.4 文档模块
+### 3.5 文档模块
 
 调用ccsdk.live.on监听page_change事件，获得文档地址。
 ```javascript
@@ -149,7 +157,7 @@ ccsdk.live.on('page_change', function (data) {
 <image src="{{pageUrl}}"></image>
 ```
 
-### 3.5 快速集成说明
+### 3.6 快速集成说明
 完成上面的步骤后，基本上我们就能够观看到直播间的视频画面和文档画面了，也就基本完成了CC直播的核心功能的集成，即观看视频和观看文档的功能。后续在第4节会对CC直播SDK提供的其他的功能特性的使用做详细的说明。
 
 ## 4.功能使用
@@ -329,4 +337,11 @@ cc.live.on("room_user_count",function(data){
 
 ## 5.更多相关API查询
 
+暂无
+
 ## 6.Q&A
+
+### 6.1 版本兼容
+* 微信开发工具：建议使用 1.02.1805181 及以上版本
+* 调试基础库：建议使用 2.0.9 及以上版本
+* 微信：建议使用 6.6.6 及以上版本

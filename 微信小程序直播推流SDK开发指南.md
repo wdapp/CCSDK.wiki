@@ -116,28 +116,28 @@ cc.publisher.init({
 
 ### 3.4 配置直播模块
 
-在wxml中创建live-publisher组件，id为publisher，src的值绑定为publisherUrl。
+在wxml中创建live-pusher组件，id为publisher，src的值绑定为publisherUrl。
 ```html
-<live-publisher id="publisher" src="{{publisherUrl}}" mode="HD" autopush/>
+<live-pusher id="publisher" src="{{publisherUrl}}" mode="HD"/>
 ```
 
-在js文件data对象中添加publisherUrl属性，在onLoad中调用cc.publisher.configLivePublisher(this)方法配置live-publisher组件
+在js文件data对象中添加publisherUrl属性，在onLoad中调用cc.publisher.configLivePublisher(this)方法配置live-pusher组件
 ```javascript
 var ccsdk = requirePlugin('ccsdk');
 Page({
   data: {
-    //live-publisher直播推流地址
+    //live-pusher直播推流地址
     publisherUrl: ''
   },
   onLoad: function () {
-    //返回live-publisher实例
+    //返回live-pusher实例
     this.ctx = cc.publisher.configLivePublisher(this);
   },
 })
 ```
 
-当用户调用ccsdk.publisher.init初始化完成，ccsdk会将观看直播链接赋值给publisherUrl，并根据id="publisher"返回live-publisher实例。
-live-publisher组件的原生属性，事件，方法等功能均可正常使用，参考微信小程序文档：[https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html](https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html)
+当用户调用ccsdk.publisher.init初始化完成，ccsdk会将观看直播链接赋值给publisherUrl，并根据id="publisher"返回live-pusher实例。
+live-pusher组件的原生属性，事件，方法等功能均可正常使用，参考微信小程序文档：[https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html](https://developers.weixin.qq.com/miniprogram/dev/component/live-pusher.html)
 （如原生方法与ccsdk方法重复，推荐使用ccsdk封装的方法，避免兼容问题）
 
 ### 3.5 开始推流

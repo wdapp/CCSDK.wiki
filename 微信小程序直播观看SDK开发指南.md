@@ -1,90 +1,102 @@
 [TOC]
 ## 1.概述
-Web Live SDK 是适用于Web平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Web端使用CC视频的直播观看功能。
+微信小程序 Live SDK 是适用于微信小程序平台的云直播SDK，使用此SDK可以与CC视频云服务进行对接，在Web端使用CC视频的直播观看功能。
 
 ### 1.1 功能特性
 |            功能                            | 描述      |
 | :--------------------------------------- | :------- |
 | 视频	 | 支持直播视频播放	 |
 | 文档 | 文档及ppt动画展示    |
-|白板画笔|支持展示白板及画笔操作|
 |聊天| 支持公聊和私聊模式|
 | 问答	 | 支持公开问答和私密问答	|
-|签到| 支持签到功能|
-|抽奖| 支持抽奖功能|
 |公告| 支持获取公告信息|
-|问卷| 支持问卷功能|
-|广播| 支持获取广播通知消息|
-|答题卡|支持答题卡功能|
 |线路切换|支持选择直播流线路	|
 |音频模式	|直播时支持选择观看纯音频模式	|
-|视频连麦|支持与讲师进行视频连麦|
-|语音连麦|支持与讲师进行语音连麦|
 |获取在线人数|支持获取直播间在线人数|
 
 ### 1.2 阅读对象
 本文档为技术文档，需要阅读者：
-* 具备基本的Web前端开发能力
+* 具备基本的微信小程序发能力
 * 准备接入CC视频的直播SDK观看功能
 * 对CC云直播产品使用方法有基础的了解，[使用帮助地址](http://doc.bokecc.com/live/manual/introduction/)。
 
 ## 2.开发准备
 
 ### 2.1 开发环境
-* WebStorm: Web 开发IDE
-* google浏览器 : 运行环境
+* 微信开发者工具: 微信小程序开发IDE
+* 微信公众平台小程序开发者账号: 开发账号
 
-### 2.2 依赖库
-直播SDK依赖于jQuery，请自行引入 jQuery 库，版本没有要求。
+### 2.2 开发配置
+微信小程序直播观看SDK中使用了live-pusher组建和live-player组建，需要开启小程序的“实时播放音视频流”、“实时录制音视频流”功能，登陆微信公众平台小程序开发平台 - 设置 - 接口设置 - 开启实时播放音视频流、实时录制音视频流。
+
+### 2.3 配置服务器域名
+登陆微信公众平台小程序开发平台 - 设置 - 开发者设置 - 服务器域名 - 配置服务器信息
+
+```
+request合法域名
+https://view.csslcloud.net
+https://zeus.csslcloud.net
+https://sslhls-ws1.csslcloud.net
+https://stream-ali1.csslcloud.net
+https://hls-ws1.csslcloud.net
+https://sio-1.csslcloud.net
+socket合法域名	
+wss://io-cc1.csslcloud.net
+wss://io-cc2.csslcloud.net
+wss://io-231.csslcloud.net
+wss://sio-1.csslcloud.net
+wss://sio-2.csslcloud.net
+wss://sio-3.csslcloud.net
+wss://sio-4.csslcloud.net
+```
 
 ## 3.快速集成
 
-引用 Web SDK 依赖库及其文件均为网络库，无需下载和安装。
+微信小程序直播观看SDK以小程序插件的形式提供接口服务。
 
-### 3.1 页面引入 jQuery
+### 3.1 添加插件
 
-```
-<script src="//view.csslcloud.net/js/jquery-1.9.0.min.js" type="text/javascript"></script>
-```
+登陆微信公众平台小程序开发平台 - 设置 - 第三方服务 - 插件管理 - 添加插件 - 搜素：cclive或(appid：wx245c121cc7c4028d) - 添加
 
-### 3.2 页面引入 JS SDK
+### 3.2 引入插件代码包
 
-```
-<script src="//view.csslcloud.net/js/liveSDK.js" type="text/javascript"></script>
-```
-
-### 3.3 视频模块
-
-在Web直播页面添加如下代码，添加视频模块，SDK会自动向标签中添加并配置视频播放器（h5页面自动加载video标签、pc页面自动加载flash）：
-
-```HTML
-<div id="livePlayer"></div>
-```
-### 3.4 文档模块
-
-在Web直播页面添加如下代码，添加文档模块，SDK会自动向标签中添加并配置image：
-
-```HTML
-<div id="drawPanel"></div>
+app.json文件中加入plugins字段
+```json
+{
+  "pages": [
+    "pages/live/live",
+    "pages/publisher/publisher"
+  ],
+  "window": { 
+  },
+  "plugins": {
+    "ccsdk": {
+      "version": "1.0.5",
+      "provider": "wx245c121cc7c4028d"
+    }
+  }
+}
 ```
 
-### 3.5 初始化
+### 3.3 使用插件的 js 接口
 
-在直播界面进行初始化sdk：
-
+在js文件中引入ccsdk模块，ccsdk观看直播的方法和事件在live对象中，使用ccsdk.live.init方法初始化观看直播。
 ```javascript
-<script type="text/javascript">
-    DWLive.init({
-        userid: 'userid',
-        roomid: 'roomid',
-        viewername: 'name',
-        viewertoken: 'token',
-        viewercustomua: 'android',
-        language: 'en'
+var ccsdk = requirePlugin('ccsdk');
+ ccsdk.live.init({
+      userId: userId,
+      roomId: roomId,
+      userName: userName,
+      password: password,
+      wx: wx,
+      success: function (res) {
+        console.log('登录成功回掉', res);
+      },
+      fail: function (res) {
+        console.log('登录失败回掉', res);
+      }
     });
-</script>
 ```
-
 参数说明：
 
 |       参数     |       说明      |
@@ -92,28 +104,83 @@ Web Live SDK 是适用于Web平台的云直播SDK，使用此SDK可以与CC视�
 | userid	 | 用户 id，不可为空 |
 | roomid         | 直播间id，不可为空 |
 | viewername	 | 用户名称，可为空 |
-| viewertoken	 | 需要密码验证方式时，不可为空 |
-| viewercustomua | 自定义UA参数，配合接口验证使用，可为空 |
-| language	 | en，英文版flash播放器，可为空 |
+| viewertoken	 | 需要密码验证方式时，可为空 |
+| forcibly       | 自定义UA参数，配合接口验证使用，可为空 |
 
-### 3.6 快速集成说明
+### 3.3 配置视频模块
+
+在js文件data对象中添加PlayerUrl属性，在onLoad中调用ccsdk.live.configLivePlayer(this)
+```javascript
+var ccsdk = requirePlugin('ccsdk');
+Page({
+  data: {
+    //live-player观看直播地址
+    playerUrl: ''
+  },
+  onLoad: function () {
+    //返回live-player实例
+    this.ctx = ccsdk.live.configLivePlayer(this);
+  },
+})
+```
+
+在wxml中创建live-player组件，id为player，src绑定playerUrl的值。
+```html
+<live-player id="player" src="{{playerUrl}}" mode="live" autoplay/>
+```
+
+当用户调用ccsdk.live.init初始化完成，ccsdk会将观看直播链接赋值给playerUrl，并根据id="player"返回live-player实例。
+
+### 3.4 文档模块
+
+调用ccsdk.live.on监听page_change事件，获得文档地址。
+```javascript
+//文档翻页事件
+ccsdk.live.on('page_change', function (data) {
+  console.log('page_change', data);
+  self.setData({
+    pageUrl: data.value.url
+  });
+});
+```
+
+将文档地址绑定到image组件,当推流端翻页时，即可观看文档。
+```html
+<image src="{{pageUrl}}"></image>
+```
+
+### 3.5 快速集成说明
 完成上面的步骤后，基本上我们就能够观看到直播间的视频画面和文档画面了，也就基本完成了CC直播的核心功能的集成，即观看视频和观看文档的功能。后续在第4节会对CC直播SDK提供的其他的功能特性的使用做详细的说明。
 
 ## 4.功能使用
 
-功能使用时相关的核心类：DWLive（直播核心对象），windows（直播回调接口对象）。
+功能使用时相关的核心类：ccsdk.live（观看直播核心对象），ccsdk.live.on（观看直播事件方法）。
 
 ### 4.1 聊天功能
 
-聊天功能分为公共聊天和私聊，聊天时主动调用的方法在DWLive对象上，相关方法如下：
+聊天功能分为公共聊天和私聊，聊天时主动调用的方法在ccsdk.live对象上，相关方法如下：
 
 |       API     |       说明      |
 | :------------- | :-------------  |
-| sendPublicChatMsg(msg)	 | 发送公聊，msg:消息内容 |
-| sendPrivateChatMsg(touserid,tousername,msg) | 	发送私聊， touserid:接收者的viewerid，tousername:接收者的viewername，msg:消息内容 |
+| sendPublicChatMsg(msg)	 | 发送公聊，msg:消息内容，聊天信息必须是字符串并小于300字且不能为空。 |
+| sendPrivateChatMsg(touserid,tousername,msg) | 发送私聊， touserid:接收者的viewerid，tousername:接收者的viewername，msg:消息内容 |
 
-聊天功能的核心回调对象DWLive，相关的回调方法如下：
+聊天功能的核心回调事件chat_message，相关的回调方法如下：
 
+```javascript
+cc.live.on("chat_message",function(data){
+    //data
+   //{
+    //   "userid": "4ccd73b2fb1a4b63be1043b6c4c225dc", // 发送者id
+    //   "username": "name",   // 发送者名字
+    //   "userrole": "student",   // 发送者身份
+    //   "useravatar": "img",   // 发送者头像
+    //   "msg": "rrr",   // 消息内容
+    //   "time": "16:45:08",   // 发送时间
+    //   "usercustommark": ""  // 聊天自定义参数
+    // }
+})
+```
 |       API     |       说明      |
 | :------------- | :-------------  |
 | onPublicChatMessage |	收到公聊和自己发送的公聊 |

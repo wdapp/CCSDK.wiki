@@ -110,7 +110,7 @@ var ccsdk = requirePlugin('ccsdk');
 | userName	 | 用户名称 |
 | password	 | 需要密码验证方式时，可选 |
 | wx             |微信全局对象|
-| forcibly       | 自定义UA参数，配合接口验证使用，可选 |
+| forcibly       | 强制登录，可选 |
 | success |初始化成功回掉函数，可选|
 | fail |初始化失败回掉函数，可选|
 
